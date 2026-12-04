@@ -9,15 +9,43 @@ import hu.egyetem.rushhour.model.jatektabla;
 import hu.egyetem.rushhour.model.kijarat;
 import hu.egyetem.rushhour.service.jatekvezerlo;
 import hu.egyetem.rushhour.ui.jatek;
+import hu.egyetem.rushhour.ui.konzolkezelo;
 
 public class main {
 
     public static void main(String[] args) {
 
-        // Jatektabla letrehozasa
+        konzolkezelo konzol = new konzolkezelo();
+
+        boolean ujJatek;
+
+        do {
+
+            jatektabla tabla = letrehoztabla();
+
+            jatekos ember = new jatekos("Jatekos", false);
+            jatekos gep = new jatekos("Gep", true);
+
+            jatekvezerlo vezerlo = new jatekvezerlo(
+                    tabla,
+                    ember,
+                    gep
+            );
+
+            jatek aktualisJatek = new jatek(
+                    vezerlo,
+                    konzol
+            );
+
+            ujJatek = aktualisJatek.start();
+
+        } while (ujJatek);
+    }
+
+    private static jatektabla letrehoztabla() {
+
         jatektabla tabla = new jatektabla(6, 12);
 
-        // Kijaratok beallitasa
         tabla.beallitkijarat(new kijarat(
                 2, 11,
                 jarmuirany.VIZSZINTES,
@@ -32,7 +60,6 @@ public class main {
                 jarmutulajdonos.GEPI
         ));
 
-        // Emberi celjarmu
         tabla.hozzaadjarmu(new jarmu(
                 "A", 2, 2, 1,
                 jarmuirany.VIZSZINTES,
@@ -40,7 +67,6 @@ public class main {
                 true
         ));
 
-        // Gepi celjarmu
         tabla.hozzaadjarmu(new jarmu(
                 "B", 2, 4, 9,
                 jarmuirany.VIZSZINTES,
@@ -48,7 +74,6 @@ public class main {
                 true
         ));
 
-        // A emberi celjarmu utjat akadalyozo jarmuvek
         tabla.hozzaadjarmu(new jarmu(
                 "C", 2, 1, 4,
                 jarmuirany.FUGGOLEGES,
@@ -63,7 +88,6 @@ public class main {
                 false
         ));
 
-        // A gepi celjarmu utjat akadalyozo jarmuvek
         tabla.hozzaadjarmu(new jarmu(
                 "E", 2, 3, 2,
                 jarmuirany.FUGGOLEGES,
@@ -85,19 +109,6 @@ public class main {
                 false
         ));
 
-        // Jatekosok letrehozasa
-        jatekos ember = new jatekos("Jatekos", false);
-        jatekos gep = new jatekos("Gep", true);
-
-        // Jatekvezerlo letrehozasa
-        jatekvezerlo vezerlo = new jatekvezerlo(
-                tabla,
-                ember,
-                gep
-        );
-
-        // Jatek inditasa
-        jatek ujJatek = new jatek(vezerlo);
-        ujJatek.start();
+        return tabla;
     }
 }

@@ -2,7 +2,10 @@
 package hu.egyetem.rushhour.service;
 
 import hu.egyetem.rushhour.model.jarmu;
+import hu.egyetem.rushhour.model.jarmuirany;
+import hu.egyetem.rushhour.model.jarmutulajdonos;
 import hu.egyetem.rushhour.model.jatektabla;
+import hu.egyetem.rushhour.model.kijarat;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,38 +28,124 @@ public class gepilepeskezelo {
                     "A tabla nem lehet null!");
         }
 
-        List<jarmu> mozgathatojarmuvek = new ArrayList<>();
+        List<jarmu> jarmuvek = tabla.getjarmuvek();
 
-        for (jarmu jarmu : tabla.getjarmuvek()) {
+        if (jarmuvek.isEmpty()) {
+            throw new IllegalStateException(
+                    "Nincs mozgathato jarmu!");
+        }
 
-            if (!mozgaskezelo.lehetsegeslepesek(tabla, jarmu).isEmpty()) {
-                mozgathatojarmuvek.add(jarmu);
+        kijarat kijarat = tabla.getgepikijarat();
+
+        List<lepesjelolt> jeloltek = new ArrayList<>();
+
+        for (jarmu jarmu : jarmuvek) {
+
+            if (jarmu.gettulajdonos()
+                    != jarmutulajdonos.GEPI) {
+                continue;
+            }
+
+            List<Integer> lepesek =
+                    mozgaskezelo.lehetsegeslepesek(tabla, jarmu);
+
+            for (int lepes : lepesek) {
+
+                int pont = 0;
+
+                // A gep sajat celjarmuvenek kijuttatasa
+                if (jarmu.isceljarmu()) {
+                    if (kijarat != null
+                            && jarmu.getirany() == kijarat.getirany()
+                            && Integer.signum(lepes)
+                            == kijarat.getkilepesirany()) {
+
+                        pont += 100;
+
+                        if (kilepeslehetseges(tabla, jarmu, lepes)) {
+                            pont += 10000;
+                        }
+                    }
+                }
+
+                // A celjarmu kijarat fele mozgatasa
+                if (jarmu.isceljarmu() && kijarat != null) {
+                    if (kijarat.getkilepesirany() == 1) {
+                        pont += lepes > 0 ? 30 : -10;
+                    } else {
+                        pont += lepes < 0 ? 30 : -10;
+                    }
+                }
+
+                // Elonyben reszesitjuk a nagyobb, hasznos lepest
+                pont += Math.abs(lepes);
+
+                jeloltek.add(new lepesjelolt(
+                        jarmu.getazonosito(),
+                        lepes,
+                        pont
+                ));
             }
         }
 
-        if (mozgathatojarmuvek.isEmpty()) {
+        if (jeloltek.isEmpty()) {
             throw new IllegalStateException(
                     "A gepi jatekos nem talal ervenyes lepest!");
         }
 
-        int jarmuindex = veletlen.nextInt(
-                mozgathatojarmuvek.size());
+        int legjobbpont = Integer.MIN_VALUE;
 
-        jarmu kivalasztottjarmu =
-                mozgathatojarmuvek.get(jarmuindex);
+        for (lepesjelolt jelolt : jeloltek) {
+            if (jelolt.pont > legjobbpont) {
+                legjobbpont = jelolt.pont;
+            }
+        }
 
-        List<Integer> lepesek =
-                mozgaskezelo.lehetsegeslepesek(
-                        tabla,
-                        kivalasztottjarmu);
+        List<lepesjelolt> legjobblepesek = new ArrayList<>();
 
-        int lepesindex = veletlen.nextInt(lepesek.size());
+        for (lepesjelolt jelolt : jeloltek) {
+            if (jelolt.pont == legjobbpont) {
+                legjobblepesek.add(jelolt);
+            }
+        }
 
-        int kivalasztottlepes = lepesek.get(lepesindex);
+        lepesjelolt kivalasztott =
+                legjobblepesek.get(
+                        veletlen.nextInt(legjobblepesek.size())
+                );
 
         mozgaskezelo.mozgat(
                 tabla,
-                kivalasztottjarmu.getazonosito(),
-                kivalasztottlepes);
+                kivalasztott.azonosito,
+                kivalasztott.lepes
+        );
+    }
+
+    private boolean kilepeslehetseges(
+            jatektabla tabla,
+            jarmu jarmu,
+            int lepes) {
+
+        return jarmu.isceljarmu()
+                && mozgaskezelo.lehetsegeslepesek(
+                tabla, jarmu
+        ).contains(lepes);
+    }
+
+    private static class lepesjelolt {
+
+        private final String azonosito;
+        private final int lepes;
+        private final int pont;
+
+        private lepesjelolt(
+                String azonosito,
+                int lepes,
+                int pont) {
+
+            this.azonosito = azonosito;
+            this.lepes = lepes;
+            this.pont = pont;
+        }
     }
 }

@@ -11,18 +11,24 @@ public class jatek {
     private final konzolkezelo konzolkezelo;
 
     public jatek(jatekvezerlo jatekvezerlo) {
+        this(jatekvezerlo, new konzolkezelo());
+    }
 
-        if (jatekvezerlo == null) {
+    public jatek(
+            jatekvezerlo jatekvezerlo,
+            konzolkezelo konzolkezelo) {
+
+        if (jatekvezerlo == null || konzolkezelo == null) {
             throw new IllegalArgumentException(
-                    "A jatekvezerlo nem lehet null!");
+                    "A jatekvezerlo es a konzolkezelo nem lehet null!");
         }
 
         this.jatekvezerlo = jatekvezerlo;
+        this.konzolkezelo = konzolkezelo;
         this.palyamegjelenito = new palyamegjelenito();
-        this.konzolkezelo = new konzolkezelo();
     }
 
-    public void start() {
+    public boolean start() {
 
         konzolkezelo.uzenet("Udvozol a Rush Hour jatek!");
 
@@ -42,6 +48,8 @@ public class jatek {
                 jatekvezerlo.gettabla());
 
         eredmenykiirasa();
+
+        return jatekmenukiirasa();
     }
 
     private void emberikorkezelese() {
@@ -95,5 +103,18 @@ public class jatek {
         } else {
             konzolkezelo.uzenet("A jatek veget ert.");
         }
+    }
+
+    private boolean jatekmenukiirasa() {
+
+        konzolkezelo.uzenet("");
+        konzolkezelo.uzenet("========================");
+        konzolkezelo.uzenet("       JATEK VEGE");
+        konzolkezelo.uzenet("========================");
+        konzolkezelo.uzenet("");
+        konzolkezelo.uzenet("1. Uj jatek");
+        konzolkezelo.uzenet("2. Kilepes");
+
+        return konzolkezelo.kerujjatekot();
     }
 }
