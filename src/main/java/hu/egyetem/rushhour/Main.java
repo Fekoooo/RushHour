@@ -11,7 +11,7 @@ import hu.egyetem.rushhour.service.jatekvezerlo;
 import hu.egyetem.rushhour.ui.jatek;
 import hu.egyetem.rushhour.ui.konzolkezelo;
 
-public class main {
+public class Main {
 
     public static void main(String[] args) {
 
